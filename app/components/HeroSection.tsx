@@ -77,8 +77,8 @@ export default function HeroSection() {
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
                 Turbo‑int last two fights by engaging before my team had vision
-                setup. Next games: only flank when we see enemy jungler or have
-                mid prio.
+                setup. Next games: See if I should keep splitpushing before
+                forcing fights
               </p>
             </div>
           </div>
@@ -87,4 +87,3 @@ export default function HeroSection() {
     </section>
   );
 }
-

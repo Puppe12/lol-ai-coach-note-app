@@ -8,7 +8,6 @@ import { AuthProvider } from "@/app/contexts/AuthContext";
 import { auth } from "@/auth";
 import { ThemeProvider } from "@/app/contexts/ThemeContext";
 import { MantineThemeProvider } from "@/app/components/MantineThemeProvider";
-import { ToastNotificationProvider } from "@/app/contexts/ToastNotificationContext";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -39,10 +38,8 @@ export default async function RootLayout({
         <ThemeProvider>
           <MantineThemeProvider>
             <AuthProvider session={session}>
-              <ToastNotificationProvider>
-                <Header />
-                <main>{children}</main>
-              </ToastNotificationProvider>
+              <Header />
+              <main>{children}</main>
             </AuthProvider>
           </MantineThemeProvider>
         </ThemeProvider>

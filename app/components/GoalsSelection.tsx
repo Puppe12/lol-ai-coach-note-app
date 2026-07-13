@@ -10,8 +10,9 @@ import {
   TextInput,
   Button,
 } from "@mantine/core";
-import { RecommendedGoal, GoalsData } from "../lib/types";
-import { UserGoalsSchema } from "../lib/schemas/goals";
+import { RecommendedGoal, GoalsData } from "../types/types";
+import { UserGoalsSchema } from "../types/schemas/goals";
+import { notify } from "../utils/notify";
 
 type SelectedGoal = {
   title: string;
@@ -55,6 +56,8 @@ export default function GoalsSelection({ goals }: Props) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(parsed.data),
     });
+
+    notify.success("Saved goals successfully");
   }
 
   return (
