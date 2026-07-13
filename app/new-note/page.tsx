@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import ErrorNotification from "@/app/components/ErrorNotification";
 import { useSettings } from "../hooks/useSettings";
 import { ImagePicker } from "../components/ImagePicker";
+import { notify } from "../utils/notify";
 
 export default function NewNotePage() {
   const router = useRouter();
@@ -34,12 +34,6 @@ export default function NewNotePage() {
     Record<string, string>
   >({});
 
-  // Error state
-  const [error, setError] = useState<{
-    message: string;
-    details?: string;
-  } | null>(null);
-
   // Auto-populate matchup and game outcome when draft analysis completes
   useEffect(() => {
     if (draftResult?.me) {
@@ -61,17 +55,10 @@ export default function NewNotePage() {
     }
   }, [draftResult]);
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setImageFile(e.target.files[0]);
-    }
-  };
-
   const handleAnalyzeImage = async () => {
     if (!imageFile) return;
 
     setLoadingDraft(true);
-    setError(null);
     const form = new FormData();
     form.append("image", imageFile);
 
@@ -88,22 +75,13 @@ export default function NewNotePage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError({
-          message: "Failed to analyze image",
-          details:
-            data.details ||
-            data.error ||
-            "Please check your image and try again",
-        });
+        notify.error("Failed to analyze image");
         return;
       }
 
       setDraftResult(data);
     } catch (error: any) {
-      setError({
-        message: "Failed to analyze image",
-        details: error.message || "Network error occurred",
-      });
+      notify.error("Failed to analyze image");
     } finally {
       setLoadingDraft(false);
     }
@@ -111,23 +89,19 @@ export default function NewNotePage() {
 
   const handleSubmit = async () => {
     setSubmitting(true);
-    setError(null);
 
     if (!matchup.trim() && !draftResult) {
-      setError({
-        message: "Missing matchup information",
-        details:
-          "Please add a draft image and analyze it, or manually enter matchup info",
-      });
+      notify.error(
+        "Please add a draft image and analyze it, or manually enter matchup info "
+      );
       setSubmitting(false);
       return;
     }
 
     if (!whatWentWell.trim() && !whatWentPoorly.trim()) {
-      setError({
-        message: "Missing game notes",
-        details: "Please write what went well or poorly in this game",
-      });
+      notify.error(
+        "Missing game notes. Please write what went well or poorly in this game."
+      );
       setSubmitting(false);
       return;
     }
@@ -164,10 +138,7 @@ export default function NewNotePage() {
           return;
         }
         const data = await res.json();
-        setError({
-          message: "Failed to save note",
-          details: data.error || "Please try again",
-        });
+        notify.error("Failed to save notes");
         setSubmitting(false);
         return;
       }
@@ -180,16 +151,12 @@ export default function NewNotePage() {
       setDraftResult(null);
       setTags([]);
       setGameOutcome("unknown");
-      setError(null);
       setSubmitting(false);
 
-      alert("Note saved successfully!");
+      notify.success("Note saved successfully");
       router.push("/notes");
     } catch (error: any) {
-      setError({
-        message: "Failed to save note",
-        details: error.message || "Network error occurred",
-      });
+      notify.error("Failed to analyze image");
       setSubmitting(false);
     }
   };
@@ -197,13 +164,10 @@ export default function NewNotePage() {
   async function runAutotag() {
     const noteText = `${matchup}\n\nWhat went well:\n${whatWentWell}\n\nWhat went poorly:\n${whatWentPoorly}`;
 
-    setError(null); // Clear any previous errors
-
     if (!noteText.trim()) {
-      setError({
-        message: "Cannot generate tags",
-        details: "Write some notes first before auto-tagging",
-      });
+      notify.error(
+        "Cannot generate tags, write some notes before auto-tagging."
+      );
       return;
     }
 
@@ -217,20 +181,14 @@ export default function NewNotePage() {
       const data = await res.json();
       if (!res.ok) {
         console.error("autotag error", data);
-        setError({
-          message: "Auto-tagging failed",
-          details: data?.error ?? "Please try again",
-        });
+        notify.error("Autotagging failed");
       } else {
         setTags(data.tags || []);
         setTagExplanations(data.explanations || {});
       }
     } catch (e: any) {
       console.error(e);
-      setError({
-        message: "Auto-tagging failed",
-        details: e.message || "Network error occurred",
-      });
+      notify.error("Autotagging failed");
     } finally {
       setTagging(false);
     }
@@ -253,18 +211,8 @@ export default function NewNotePage() {
         </p>
       </div>
 
-      {/* Error Notification */}
-      {/* Remove this component and use a Toast instead, toast will also handle the success-message */}
-      {error && (
-        <ErrorNotification
-          message={error.message}
-          details={error.details}
-          onClose={() => setError(null)}
-        />
-      )}
-
       {/* Step Flow Indicator */}
-      {/* TODO make this into a better solution, some sort of state-checker for steps instead of individual booleans? */}
+      {/* TODO: make into it's own component*/}
       <div className="bg-gradient-to-r from-[var(--secondary)] to-[var(--primary)] rounded-lg p-6 mb-6 border-2 border-[var(--border)]">
         <div className="flex items-center justify-between text-sm">
           <div

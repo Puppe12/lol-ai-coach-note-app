@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
 import { getUserId } from "@/lib/session";
 import OpenAI from "openai";
-import { GoalsSchema } from "@/app/lib/schemas/goals";
+import { GoalsSchema } from "@/app/types/schemas/goals";
 import { ZodError } from "zod";
 
 const endpoint = process.env.AZURE_OPENAI_ENDPOINT!;
@@ -123,15 +123,17 @@ Generate a goal plan based ONLY on their real issues, but you may add expert rea
     if (err instanceof ZodError) {
       console.error("Validation error:", err.issues);
       return NextResponse.json(
-        { 
-          error: "Validation failed", 
-          details: err.issues.map((e: any) => `${e.path.join('.')}: ${e.message}`).join(", "),
-          issues: err.issues 
+        {
+          error: "Validation failed",
+          details: err.issues
+            .map((e: any) => `${e.path.join(".")}: ${e.message}`)
+            .join(", "),
+          issues: err.issues,
         },
         { status: 400 }
       );
     }
-    
+
     console.error("Goal generation failed:", err);
     return NextResponse.json(
       { error: err.message || "unknown" },
@@ -166,7 +168,7 @@ export async function GET() {
     }
 
     return NextResponse.json({ goals: goalsDoc });
-  } catch (err: any) {    
+  } catch (err: any) {
     console.error("Failed to fetch goals:", err);
     return NextResponse.json(
       { error: err.message || "Unknown error" },
