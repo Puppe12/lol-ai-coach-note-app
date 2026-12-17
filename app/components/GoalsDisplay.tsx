@@ -1,6 +1,6 @@
 "use client";
 
-import { GoalsData } from "../lib/types";
+import { GoalsData } from "../types/types";
 
 type GoalsDisplayProps = {
   data: GoalsData;

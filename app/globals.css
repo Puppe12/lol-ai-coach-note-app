@@ -78,27 +78,3 @@ body {
     background-color 0.2s ease,
     color 0.2s ease;
 }
-
-.toast-container {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 9999;
-  padding: 10px;
-}
-
-/* TODO: make these work */
-.toast-container .success {
-  background-color: white;
-  color: black;
-}
-
-.toast-container .error {
-  background-color: var(--error-text);
-  color: black;
-}
-
-.toast-container .info {
-  background-color: rgb(236, 236, 142);
-  color: black;
-}

@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
 import { getUserId } from "@/lib/session";
 import OpenAI from "openai";
-import { CreateNoteSchema } from "@/app/lib/schemas/notes";
-import { AITagsResponseSchema } from "@/app/lib/schemas/ai-prompts";
+import { CreateNoteSchema } from "@/app/types/schemas/notes";
+import { AITagsResponseSchema } from "@/app/types/schemas/ai-prompts";
 import { ZodError } from "zod";
 import { ObjectId } from "mongodb";
 

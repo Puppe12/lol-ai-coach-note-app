@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
-import { AIDraftAnalysisSchema } from "@/app/lib/schemas/ai-prompts";
+import { AIDraftAnalysisSchema } from "@/app/types/schemas/ai-prompts";
 import { ZodError } from "zod";
 
 const client = new OpenAI({
@@ -115,11 +115,13 @@ CRITICAL:
     const content = response.choices[0]?.message?.content;
 
     if (!content) {
-      throw new Error("Analysis failed, make sure selected image includes clear endgame lobby screenshot");
+      throw new Error(
+        "Analysis failed, make sure selected image includes clear endgame lobby screenshot"
+      );
     }
 
     const parsed = JSON.parse(content);
-    
+
     // Validate AI response with schema
     const validatedDraft = AIDraftAnalysisSchema.parse(parsed);
 
@@ -129,15 +131,17 @@ CRITICAL:
     if (error instanceof ZodError) {
       console.error("Validation error:", error.issues);
       return NextResponse.json(
-        { 
-          error: "Invalid AI response format", 
-          details: error.issues.map((e: any) => `${e.path.join('.')}: ${e.message}`).join(", "),
-          issues: error.issues 
+        {
+          error: "Invalid AI response format",
+          details: error.issues
+            .map((e: any) => `${e.path.join(".")}: ${e.message}`)
+            .join(", "),
+          issues: error.issues,
         },
         { status: 500 }
       );
     }
-    
+
     console.error("Draft generation failed:", error);
 
     return NextResponse.json(

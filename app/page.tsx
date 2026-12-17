@@ -1,7 +1,5 @@
-import Image from "next/image";
 import HeroSection from "@/app/components/HeroSection";
 import FeaturesSection from "@/app/components/FeaturesSection";
-
 export default function Home() {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[var(--background)]">

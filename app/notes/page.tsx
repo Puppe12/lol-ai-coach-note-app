@@ -9,37 +9,24 @@ import NotesFilters from "@/app/components/NotesFilters";
 import NotesActions from "@/app/components/NotesActions";
 import NotesSummarySection from "@/app/components/NotesSummarySection";
 import type { Note } from "@/app/types/note";
-import {
-  NotificationTypes,
-  useNotification,
-} from "../contexts/ToastNotificationContext";
+import { notify } from "../utils/notify";
 type DateFilter = "all" | "today" | "thisWeek" | "thisMonth";
 type OutcomeFilter = "all" | "victory" | "defeat";
 
 export default function NotesPage() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [outcomeFilter, setOutcomeFilter] = useState<OutcomeFilter>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const notesPerPage = 10;
-
-  const { addNotification } = useNotification();
 
   const [goals, setGoals] = useState<any>(null);
   const [loadingGoals, setLoadingGoals] = useState(false);
 
   const [summary, setSummary] = useState<any>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
-
-  const [selectedGoals, setSelectedGoals] = useState<{
-    primary: string | null;
-    secondary: string[];
-  }>({
-    primary: null,
-    secondary: [],
-  });
 
   // Filter notes by date and outcome
   const filteredNotes = useMemo(() => {
@@ -110,6 +97,7 @@ export default function NotesPage() {
           window.location.href = "/login";
           return;
         }
+        notify.error("Failed to generate goals");
         throw new Error("Failed to generate goals");
       }
 
@@ -117,7 +105,7 @@ export default function NotesPage() {
       setGoals(data);
     } catch (err) {
       console.error(err);
-      alert("Failed to generate goals");
+      notify.error("Failed to generate goals");
     } finally {
       setLoadingGoals(false);
     }
@@ -141,6 +129,7 @@ export default function NotesPage() {
           window.location.href = "/login";
           return;
         }
+        notify.error("Failed to summarize notes");
         throw new Error("Failed to summarize notes");
       }
 
@@ -148,7 +137,7 @@ export default function NotesPage() {
       setSummary(data.summary);
     } catch (err) {
       console.error(err);
-      alert("Failed to summarize notes");
+      notify.error("Failed to summarize notes");
     } finally {
       setLoadingSummary(false);
     }
@@ -156,7 +145,6 @@ export default function NotesPage() {
 
   const loadNotes = async () => {
     setLoading(true);
-    setError(null);
     try {
       const res = await fetch("/api/notes");
       if (!res.ok) {
@@ -164,13 +152,13 @@ export default function NotesPage() {
           window.location.href = "/login";
           return;
         }
+        notify.error("Failed to fetch notes");
         throw new Error("Failed to fetch notes");
       }
       const resultJSON = await res.json();
       setNotes(resultJSON.notes);
     } catch (e: any) {
       console.error(e);
-      setError(e.message || "Unknown error");
     } finally {
       setLoading(false);
     }
@@ -211,21 +199,12 @@ export default function NotesPage() {
         body: JSON.stringify({ noteId }),
       });
       if (!res.ok) {
+        notify.error("Failed to delete note");
         throw new Error("Failed to delete note");
       }
       loadNotes();
-      addNotification({
-        message: "Note deleted successfully",
-        type: NotificationTypes.success,
-        duration: 10000,
-      });
     } catch (error: any) {
       console.error("Error deleting note:", error);
-      addNotification({
-        message: "Failed to delete note",
-        type: NotificationTypes.error,
-        duration: 10000,
-      });
     }
   };
 
@@ -253,20 +232,8 @@ export default function NotesPage() {
             </div>
           )}
 
-          {/* Error State */}
-          {error && !loading && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-left dark:border-red-800 dark:bg-red-900/20">
-              <p className="text-sm font-medium text-red-700 dark:text-red-300">
-                Error loading notes
-              </p>
-              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                {error}
-              </p>
-            </div>
-          )}
-
           {/* Empty State */}
-          {!loading && !error && filteredNotes.length === 0 && (
+          {!loading && filteredNotes.length === 0 && (
             <div className="rounded-xl border border-[var(--border)] bg-[var(--card-bg)] p-8 text-center">
               <p className="mb-2 text-lg text-[var(--foreground)]">
                 {dateFilter === "all"
@@ -291,7 +258,7 @@ export default function NotesPage() {
           )}
 
           {/* Notes List */}
-          {!loading && !error && paginatedNotes.length > 0 && (
+          {!loading && paginatedNotes.length > 0 && (
             <div className="space-y-4">
               {paginatedNotes.map((note) => (
                 <NoteCard

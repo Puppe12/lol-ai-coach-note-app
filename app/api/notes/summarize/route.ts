@@ -3,7 +3,10 @@ import clientPromise from "@/lib/mongodb";
 import { getUserId } from "@/lib/session";
 import OpenAI from "openai";
 import { ObjectId } from "mongodb";
-import { SummarizeNotesRequestSchema, SummarizeNotesResponseSchema } from "@/app/lib/schemas/notes";
+import {
+  SummarizeNotesRequestSchema,
+  SummarizeNotesResponseSchema,
+} from "@/app/types/schemas/notes";
 import { ZodError } from "zod";
 
 const GPTMiniModel = process.env.AZURE_OPENAI_GPT4O_MINI!;
@@ -64,8 +67,7 @@ Improvements: ${improvements || "N/A"}
       })
       .join("\n\n");
 
-
-      /* TODO: Need to add a feature that the users can give feedback on the summary and the AI will improve the summary based on the feedback
+    /* TODO: Need to add a feature that the users can give feedback on the summary and the AI will improve the summary based on the feedback
         Currently the summary might be a bit too general and doesn't summarize the player's actual noted concepts and issues
       */
     // Generate summary using AI
@@ -131,7 +133,7 @@ Improvements: ${improvements || "N/A"}
         - Paraphrase and condense what the notes already say
         - Preserve original intent and meaning
         - Output JSON only.
-        `
+        `,
         },
         { role: "user", content: prompt },
       ],
@@ -146,7 +148,7 @@ Improvements: ${improvements || "N/A"}
     }
 
     const parsedContent = JSON.parse(content);
-    
+
     // Validate AI response
     const summary = SummarizeNotesResponseSchema.parse(parsedContent);
 
@@ -160,15 +162,17 @@ Improvements: ${improvements || "N/A"}
     if (err instanceof ZodError) {
       console.error("Validation error:", err.issues);
       return NextResponse.json(
-        { 
-          error: "Validation failed", 
-          details: err.issues.map((e: any) => `${e.path.join('.')}: ${e.message}`).join(", "),
-          issues: err.issues 
+        {
+          error: "Validation failed",
+          details: err.issues
+            .map((e: any) => `${e.path.join(".")}: ${e.message}`)
+            .join(", "),
+          issues: err.issues,
         },
         { status: 400 }
       );
     }
-    
+
     console.error("Failed to summarize notes:", err);
     return NextResponse.json(
       { error: err.message || "unknown" },
