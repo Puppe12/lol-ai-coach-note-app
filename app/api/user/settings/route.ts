@@ -8,7 +8,7 @@ export type UserSettings = {
   summonerName: string;
 };
 
-export const UserSettingsSchema = z.object({
+const UserSettingsSchema = z.object({
   summonerName: z.string(),
 });
 
